@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>RainShield</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #f4f4f0;
+    --surface:  #ffffff;
+    --surface2: #ebebе6;
+    --border:   #e2e2dc;
+    --accent:   #1a56db;
+    --accent-bg:#eef2fd;
+    --text:     #111110;
+    --sub:      #6b6a65;
+    --dim:      #9e9d98;
+    --ok-bg:    #f0faf4;
+    --ok-border:#b8e8c8;
+    --ok-text:  #166534;
+    --bad-bg:   #fdf3f3;
+    --bad-border:#f5c6c6;
+    --bad-text: #9b1c1c;
+    --r: 13px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  body {
+    background: #d8d8d4;
+    font-family: 'Manrope', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 28px 0 48px;
+  }
+
+  .phone {
+    width: 375px;
+    background: var(--bg);
+    border-radius: 46px;
+    overflow: hidden;
+    box-shadow: 0 2px 0 #aaa, 0 20px 60px rgba(0,0,0,0.16);
+    border: 1px solid #c4c4be;
+    position: relative;
+  }
+
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 13px 28px 6px;
+  }
+  .st-time { font-size: 15px; font-weight: 700; color: var(--text); }
+  .st-icons { display: flex; gap: 5px; align-items: center; }
+
+  /* Screen system */
+  .screen { display: none; flex-direction: column; min-height: 760px; animation: si .22s ease; }
+  .screen.active { display: flex; }
+  @keyframes si { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+  /* App bar */
+  .app-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 22px 12px;
+  }
+  .wordmark { font-size: 16px; font-weight: 800; color: var(--text); letter-spacing: -.4px; }
+  .wordmark em { font-style: normal; color: var(--accent); }
+  .back-btn {
+    background: none; border: none;
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px; color: var(--accent);
+    cursor: pointer; font-weight: 600;
+  }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--text); color: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; letter-spacing: .3px;
+  }
+
+  /* Progress */
+  .prog { padding: 2px 22px 0; }
+  .prog-track { height: 2px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .prog-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width .35s ease; }
+  .prog-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--dim); margin-top: 5px; margin-bottom: 18px; }
+
+  /* Page headings */
+  .ph { font-size: 24px; font-weight: 800; color: var(--text); letter-spacing: -.7px; padding: 16px 22px 4px; line-height: 1.15; }
+  .ps { font-size: 13px; color: var(--sub); padding: 0 22px 22px; line-height: 1.55; }
+
+  /* Scrollable */
+  .body { flex: 1; overflow-y: auto; padding-bottom: 16px; }
+  .body::-webkit-scrollbar { display: none; }
+
+  /* Buttons */
+  .btn {
+    display: block; width: calc(100% - 44px); margin: 0 22px;
+    padding: 15px; border-radius: 11px;
+    font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 600;
+    border: none; cursor: pointer; text-align: center;
+    transition: opacity .15s, transform .15s;
+  }
+  .btn:active { transform: scale(.98); opacity: .85; }
+  .btn-fill { background: var(--text); color: var(--bg); }
+  .btn-ghost { background: transparent; color: var(--text); border: 1.5px solid var(--border); margin-top: 9px; }
+
+  /* Form */
+  .field { padding: 0 22px; margin-bottom: 14px; }
+  .fl { display: block; font-size: 11px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: .9px; margin-bottom: 6px; }
+  .fi {
+    width: 100%; background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 12px 13px;
+    font-family: 'Manrope', sans-serif; font-size: 14px; color: var(--text);
+    outline: none; transition: border-color .15s;
+  }
+  .fi:focus { border-color: var(--accent); }
+  select.fi {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239e9d98' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 13px center;
+  }
+
+  /* Plan cards */
+  .plans { padding: 0 22px; display: flex; flex-direction: column; gap: 9px; }
+  .pc {
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: var(--r); padding: 15px; cursor: pointer; position: relative;
+    transition: border-color .15s;
+  }
+  .pc.sel { border-color: var(--accent); background: var(--accent-bg); }
+  .pc-badge {
+    position: absolute; top: -1px; right: 13px;
+    background: var(--accent); color: #fff;
+    font-size: 9px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 0 0 7px 7px;
+  }
+  .pc-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 9px; }
+  .pc-name { font-size: 15px; font-weight: 700; color: var(--text); }
+  .pc-price { font-size: 17px; font-weight: 800; color: var(--text); }
+  .pc-price small { font-size: 11px; font-weight: 400; color: var(--dim); }
+  .pc-feats { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  .pc-feats li { font-size: 12px; color: var(--sub); display: flex; align-items: center; gap: 7px; }
+  .pc-feats li::before { content:''; width:3px; height:3px; background:var(--dim); border-radius:50%; flex-shrink:0; }
+
+  /* Risk */
+  .risk-card { margin: 0 22px 14px; background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--r); padding: 18px; }
+  .risk-num { font-size: 52px; font-weight: 800; color: var(--text); letter-spacing: -3px; line-height: 1; }
+  .risk-lbl { font-size: 12px; color: var(--dim); margin-top: 2px; margin-bottom: 18px; }
+  .ri { margin-bottom: 13px; }
+  .ri:last-child { margin-bottom: 0; }
+  .ri-row { display: flex; justify-content: space-between; margin-bottom: 5px; }
+  .ri-name { font-size: 13px; color: var(--sub); }
+  .ri-val  { font-size: 13px; font-weight: 600; color: var(--text); }
+  .bar-t { height: 3px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .bar-f { height: 100%; background: var(--text); border-radius: 3px; }
+
+  /* Info note box */
+  .note {
+    margin: 0 22px 14px; background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: var(--r); padding: 13px 16px;
+    font-size: 12px; color: var(--sub); line-height: 1.55;
+  }
+  .note strong { color: var(--text); font-weight: 600; }
+
+  /* Tags */
+  .tags { display: flex; gap: 7px; flex-wrap: wrap; padding: 0 22px; margin-bottom: 28px; }
+  .tag { font-size: 11px; font-weight: 600; padding: 4px 11px; border-radius: 100px; border: 1px solid var(--border); color: var(--sub); background: var(--surface); }
+  .tag.a { background: var(--accent-bg); color: var(--accent); border-color: #c8d8f8; }
+
+  /* Dashboard */
+  .greeting { padding: 4px 22px 18px; }
+  .g-name { font-size: 21px; font-weight: 800; color: var(--text); letter-spacing: -.5px; }
+  .g-sub  { font-size: 12px; color: var(--sub); margin-top: 2px; }
+
+  .status-card {
+    margin: 0 22px 14px; border-radius: var(--r); padding: 14px; border: 1.5px solid;
+  }
+  .sc-ok   { background: var(--ok-bg);  border-color: var(--ok-border); }
+  .sc-bad  { background: var(--bad-bg); border-color: var(--bad-border); }
+  .sc-row  { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
+  .dot     { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .d-ok    { background: #22c55e; }
+  .d-bad   { background: #ef4444; }
+  .sc-title{ font-size: 13px; font-weight: 700; }
+  .sc-ok .sc-title  { color: var(--ok-text); }
+  .sc-bad .sc-title { color: var(--bad-text); }
+  .sc-desc { font-size: 11px; color: var(--sub); padding-left: 13px; line-height: 1.45; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 0 22px 14px; }
+  .sbox { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--r); padding: 13px; }
+  .sbox-l { font-size: 10px; color: var(--dim); text-transform: uppercase; letter-spacing: .7px; }
+  .sbox-v { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -1px; margin-top: 3px; }
+  .sbox-n { font-size: 11px; color: var(--dim); margin-top: 1px; }
+
+  .sec-lbl { font-size: 11px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: .9px; padding: 0 22px; margin-bottom: 9px; }
+
+  .mrow {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 12px 15px; margin: 0 22px 8px;
+  }
+  .mrow.flagged { background: var(--bad-bg); border-color: var(--bad-border); }
+  .mrow.clear   { background: var(--ok-bg);  border-color: var(--ok-border); }
+  .m-name  { font-size: 13px; color: var(--sub); }
+  .m-note  { font-size: 11px; color: var(--dim); margin-top: 2px; }
+  .m-val   { font-size: 13px; font-weight: 600; color: var(--text); }
+  .m-val.bad { color: var(--bad-text); }
+
+  .div-line { height: 1px; background: var(--border); margin: 14px 22px; }
+
+  /* Fraud check */
+  .fi-item {
+    display: flex; align-items: flex-start; gap: 11px;
+    padding: 13px 22px; border-bottom: 1px solid var(--border);
+    animation: si .2s ease both;
+  }
+  .fi-num {
+    width: 32px; height: 32px; min-width: 32px; border-radius: 8px;
+    background: var(--surface2); display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: var(--dim);
+    border: 1px solid var(--border);
+  }
+  .fi-title  { font-size: 13px; font-weight: 600; color: var(--text); }
+  .fi-detail { font-size: 11px; color: var(--dim); margin-top: 2px; line-height: 1.45; }
+  .pill {
+    margin-left: auto; font-size: 10px; font-weight: 700; padding: 3px 9px;
+    border-radius: 100px; text-transform: uppercase; letter-spacing: .4px;
+    white-space: nowrap; align-self: flex-start; flex-shrink: 0;
+  }
+  .p-ok    { background: var(--ok-bg);    color: var(--ok-text);  border: 1px solid var(--ok-border); }
+  .p-chk   { background: var(--accent-bg);color: var(--accent);   border: 1px solid #c8d8f8; }
+
+  /* Payout */
+  .pay-hero { display: flex; flex-direction: column; align-items: center; padding: 28px 22px 20px; text-align: center; }
+  .pay-circle {
+    width: 68px; height: 68px; border-radius: 50%;
+    background: var(--ok-bg); border: 2px solid var(--ok-border);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 18px;
+    animation: pop .3s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes pop { from { transform: scale(.4); opacity:0; } to { transform: scale(1); opacity:1; } }
+  .ck { width:26px; height:26px; stroke:var(--ok-text); stroke-width:2.5; fill:none; stroke-dasharray:40; stroke-dashoffset:40; animation:draw .45s ease .3s forwards; }
+  @keyframes draw { to { stroke-dashoffset:0; } }
+  .pay-amt  { font-size: 44px; font-weight: 800; color: var(--text); letter-spacing: -2.5px; line-height: 1; }
+  .pay-lbl  { font-size: 13px; color: var(--sub); margin-top: 5px; margin-bottom: 5px; }
+  .upi-chip { font-size: 11px; font-weight: 600; background: var(--surface); color: var(--sub); padding: 4px 11px; border-radius: 100px; margin-bottom: 22px; border: 1px solid var(--border); }
+  .pay-card { width: 100%; background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--r); overflow: hidden; }
+  .pr { display: flex; justify-content: space-between; padding: 11px 16px; border-bottom: 1px solid var(--border); font-size: 12px; }
+  .pr:last-child { border-bottom: none; }
+  .pr-k { color: var(--sub); }
+  .pr-v { font-weight: 600; color: var(--text); }
+  .pr-v.ok { color: var(--ok-text); }
+
+  /* Claims */
+  .cl-item { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .cl-item:last-child { border-bottom: none; }
+  .cl-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+  .cl-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .cl-meta  { font-size: 11px; color: var(--dim); margin-top: 2px; }
+  .cl-amt   { font-size: 14px; font-weight: 800; color: var(--text); }
+  .cl-amt.bad { color: var(--bad-text); }
+
+  /* Bottom nav */
+  .bnav { display: flex; background: var(--surface); border-top: 1px solid var(--border); padding: 7px 0 18px; }
+  .ni {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 5px 0; font-size: 10px; font-weight: 600; color: var(--dim);
+    cursor: pointer; background: none; border: none;
+    font-family: 'Manrope', sans-serif; transition: color .15s; letter-spacing: .2px;
+  }
+  .ni.active { color: var(--accent); }
+  .ni svg { width: 19px; height: 19px; stroke-width: 1.8; }
+
+  /* Loader */
+  .load-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 40px; }
+  .loader { width: 26px; height: 26px; border: 2px solid var(--border); border-top-color: var(--text); border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .load-msg { font-size: 13px; color: var(--sub); text-align: center; }
+
+  /* Splash */
+  .splash-inner { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 40px 24px; }
+  .s-eyebrow { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.4px; color: var(--dim); margin-bottom: 14px; }
+  .s-title { font-size: 38px; font-weight: 800; color: var(--text); letter-spacing: -2px; line-height: 1.05; margin-bottom: 14px; }
+  .s-title em { font-style: normal; color: var(--accent); }
+  .s-desc { font-size: 14px; color: var(--sub); line-height: 1.6; margin-bottom: 40px; max-width: 270px; }
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- Status bar -->
+  <div class="status-bar">
+    <span class="st-time">9:41</span>
+    <div class="st-icons">
+      <svg width="17" height="12" viewBox="0 0 17 12" fill="none">
+        <rect x="0" y="4" width="3" height="8" rx="1" fill="#111" opacity=".3"/>
+        <rect x="4.5" y="2.5" width="3" height="9.5" rx="1" fill="#111" opacity=".55"/>
+        <rect x="9" y="1" width="3" height="11" rx="1" fill="#111" opacity=".8"/>
+        <rect x="13.5" y="0" width="3" height="12" rx="1" fill="#111"/>
+      </svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none">
+        <path d="M8 3c2.2 0 4.2 1 5.5 2.5L15 4C13.3 1.9 10.8.7 8 .7S2.7 1.9 1 4l1.5 1.5C3.8 4 5.8 3 8 3z" fill="#111" opacity=".4"/>
+        <path d="M8 6c1.4 0 2.7.6 3.6 1.6L13 6.2C11.7 4.8 10 4 8 4s-3.7.8-5 2.2L4.4 7.6C5.3 6.6 6.6 6 8 6z" fill="#111" opacity=".7"/>
+        <path d="M8 9c.8 0 1.5.3 2 .9L11.4 8.5C10.5 7.6 9.3 7 8 7s-2.5.6-3.4 1.5L6 9.9c.5-.6 1.2-.9 2-.9z" fill="#111" opacity=".9"/>
+        <circle cx="8" cy="11.5" r="1.2" fill="#111"/>
+      </svg>
+      <svg width="26" height="12" viewBox="0 0 26 12" fill="none">
+        <rect x=".5" y=".5" width="22" height="11" rx="3.5" stroke="#111" stroke-opacity=".3"/>
+        <rect x="2" y="2" width="17" height="8" rx="2" fill="#111"/>
+        <path d="M24 4v4a2 2 0 000-4z" fill="#111" opacity=".4"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- SPLASH -->
+  <div class="screen active" id="splash">
+    <div class="splash-inner">
+      <div class="s-eyebrow">Guidewire DEVTrails 2026</div>
+      <div class="s-title">Rain<em>Shield</em></div>
+      <div class="s-desc">Parametric income protection for Zomato delivery partners. Automatic payouts when disruptions stop your work.</div>
+      <div class="tags">
+        <div class="tag a">AI-Powered</div>
+        <div class="tag">No Claims</div>
+        <div class="tag">Weekly Plan</div>
+        <div class="tag">Fraud-Resistant</div>
+      </div>
+      <button class="btn btn-fill" onclick="go('onboard1')">Get Started</button>
+      <button class="btn btn-ghost" onclick="go('dashboard')">View Demo Dashboard</button>
+    </div>
+  </div>
+
+  <!-- ONBOARDING 1 -->
+  <div class="screen" id="onboard1">
+    <div class="app-bar">
+      <div class="wordmark">Rain<em>Shield</em></div>
+      <button class="back-btn" onclick="go('splash')">Back</button>
+    </div>
+    <div class="prog">
+      <div class="prog-track"><div class="prog-fill" style="width:33%"></div></div>
+      <div class="prog-meta"><span>Step 1 of 3</span><span>Profile Setup</span></div>
+    </div>
+    <div class="ph">Create your profile</div>
+    <div class="ps">We use this to assess your zone and build your risk model.</div>
+    <div class="body">
+      <div class="field"><label class="fl">Full Name</label><input class="fi" type="text" value="Ravi Kumar"></div>
+      <div class="field"><label class="fl">Phone</label><input class="fi" type="tel" value="+91 98456 78901"></div>
+      <div class="field">
+        <label class="fl">Delivery Platform</label>
+        <select class="fi"><option selected>Zomato</option><option>Swiggy</option><option>Amazon</option></select>
+      </div>
+      <div class="field">
+        <label class="fl">Primary Work Zone</label>
+        <select class="fi"><option selected>Kattankulathur, Chennai</option><option>Tambaram, Chennai</option><option>Perungalathur, Chennai</option></select>
+      </div>
+      <div class="field">
+        <label class="fl">Avg. Daily Hours</label>
+        <select class="fi"><option>4-6 hours</option><option selected>6-8 hours</option><option>8-10 hours</option></select>
+      </div>
+      <div style="height:80px"></div>
+    </div>
+    <button class="btn btn-fill" onclick="go('onboard2')">Continue</button>
+  </div>
+
+  <!-- ONBOARDING 2: RISK -->
+  <div class="screen" id="onboard2">
+    <div class="app-bar">
+      <div class="wordmark">Rain<em>Shield</em></div>
+      <button class="back-btn" onclick="go('onboard1')">Back</button>
+    </div>
+    <div class="prog">
+      <div class="prog-track"><div class="prog-fill" style="width:66%"></div></div>
+      <div class="prog-meta"><span>Step 2 of 3</span><span>Risk Profile</span></div>
+    </div>
+    <div class="ph">Zone risk analysis</div>
+    <div class="ps">Model trained on 3-year IMD rainfall data and delivery activity logs for your zone.</div>
+    <div class="body">
+      <div class="risk-card">
+        <div class="risk-num">74</div>
+        <div class="risk-lbl">Risk Score — Kattankulathur (out of 100)</div>
+        <div class="ri">
+          <div class="ri-row"><span class="ri-name">Rainfall Frequency</span><span class="ri-val">High</span></div>
+          <div class="bar-t"><div class="bar-f" style="width:82%"></div></div>
+        </div>
+        <div class="ri">
+          <div class="ri-row"><span class="ri-name">Waterlogging History</span><span class="ri-val">Moderate</span></div>
+          <div class="bar-t"><div class="bar-f" style="width:58%"></div></div>
+        </div>
+        <div class="ri">
+          <div class="ri-row"><span class="ri-name">Delivery Density</span><span class="ri-val">High</span></div>
+          <div class="bar-t"><div class="bar-f" style="width:74%"></div></div>
+        </div>
+        <div class="ri">
+          <div class="ri-row"><span class="ri-name">Disruptions (last 90 days)</span><span class="ri-val">7 events</span></div>
+          <div class="bar-t"><div class="bar-f" style="width:63%"></div></div>
+        </div>
+      </div>
+      <div class="note"><strong>Model:</strong> Random Forest classifier — IMD weather records + Zomato activity data. High Risk zone triggers a +Rs.10/week zone premium adjustment.</div>
+    </div>
+    <button class="btn btn-fill" onclick="go('plans')">View Plans</button>
+  </div>
+
+  <!-- PLANS -->
+  <div class="screen" id="plans">
+    <div class="app-bar">
+      <div class="wordmark">Rain<em>Shield</em></div>
+      <button class="back-btn" onclick="go('onboard2')">Back</button>
+    </div>
+    <div class="prog">
+      <div class="prog-track"><div class="prog-fill" style="width:100%"></div></div>
+      <div class="prog-meta"><span>Step 3 of 3</span><span>Choose Plan</span></div>
+    </div>
+    <div class="ph">Weekly coverage plans</div>
+    <div class="ps">Standard recommended for your high-risk zone. Pricing recalculates weekly.</div>
+    <div class="body">
+      <div class="plans">
+        <div class="pc" id="pc-basic" onclick="selPlan('basic')">
+          <div class="pc-top"><div class="pc-name">Basic</div><div class="pc-price">Rs. 25 <small>/ week</small></div></div>
+          <ul class="pc-feats">
+            <li>Up to Rs. 150 per disruption</li>
+            <li>2 claims per week</li>
+            <li>45-minute trigger threshold</li>
+          </ul>
+        </div>
+        <div class="pc sel" id="pc-standard" onclick="selPlan('standard')" style="position:relative">
+          <div class="pc-badge">Recommended</div>
+          <div class="pc-top"><div class="pc-name">Standard</div><div class="pc-price">Rs. 40 <small>/ week</small></div></div>
+          <ul class="pc-feats">
+            <li>Up to Rs. 300 per disruption</li>
+            <li>4 claims per week</li>
+            <li>30-minute trigger threshold</li>
+            <li>Priority fraud review</li>
+          </ul>
+        </div>
+        <div class="pc" id="pc-pro" onclick="selPlan('pro')">
+          <div class="pc-top"><div class="pc-name">Pro</div><div class="pc-price">Rs. 60 <small>/ week</small></div></div>
+          <ul class="pc-feats">
+            <li>Up to Rs. 500 per disruption</li>
+            <li>Unlimited claims</li>
+            <li>20-minute trigger threshold</li>
+            <li>Instant UPI settlement</li>
+            <li>Multi-zone coverage</li>
+          </ul>
+        </div>
+      </div>
+      <div class="note" style="margin-top:14px;">Base Rs. 30 adjusted to <strong>Rs. 40/week</strong> for High Risk zone. Dynamic pricing model recalculates every Sunday based on IMD weekly forecast.</div>
+      <div style="height:16px"></div>
+    </div>
+    <button class="btn btn-fill" onclick="go('activating')">Activate Plan</button>
+  </div>
+
+  <!-- ACTIVATING -->
+  <div class="screen" id="activating">
+    <div class="load-screen">
+      <div class="loader"></div>
+      <div class="load-msg" id="act-msg">Registering your policy...</div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="screen" id="dashboard">
+    <div class="app-bar">
+      <div class="wordmark">Rain<em>Shield</em></div>
+      <div class="avatar">RK</div>
+    </div>
+    <div class="body">
+      <div class="greeting">
+        <div class="g-name">Ravi Kumar</div>
+        <div class="g-sub">Standard Plan — Kattankulathur</div>
+      </div>
+      <div class="status-card sc-ok">
+        <div class="sc-row"><div class="dot d-ok"></div><div class="sc-title">Covered — Policy Active</div></div>
+        <div class="sc-desc">Monitoring live. Weather and activity checked every 5 minutes.</div>
+      </div>
+      <div class="grid2">
+        <div class="sbox"><div class="sbox-l">Protected</div><div class="sbox-v">Rs.300</div><div class="sbox-n">This week</div></div>
+        <div class="sbox"><div class="sbox-l">Premium</div><div class="sbox-v">Rs.40</div><div class="sbox-n">Weekly</div></div>
+        <div class="sbox"><div class="sbox-l">Claims</div><div class="sbox-v">1 / 4</div><div class="sbox-n">Used this week</div></div>
+        <div class="sbox"><div class="sbox-l">Risk Score</div><div class="sbox-v">74</div><div class="sbox-n">High zone</div></div>
+      </div>
+      <div class="sec-lbl">Live Monitor</div>
+      <div class="mrow">
+        <div><div class="m-name">Rainfall Intensity</div><div class="m-note">8 mm/hr — below threshold</div></div>
+        <div class="m-val">Normal</div>
+      </div>
+      <div class="mrow">
+        <div><div class="m-name">Delivery Activity</div><div class="m-note">3 orders/hr — active</div></div>
+        <div class="m-val">Active</div>
+      </div>
+      <div class="mrow">
+        <div><div class="m-name">Zone Validation</div><div class="m-note">Confirmed — Kattankulathur</div></div>
+        <div class="m-val">Verified</div>
+      </div>
+      <div class="div-line"></div>
+      <button class="btn btn-fill" onclick="go('simulate')">Simulate Rain Disruption</button>
+      <div style="height:20px"></div>
+    </div>
+    <div class="bnav">
+      <button class="ni active">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Home
+      </button>
+      <button class="ni" onclick="go('claims')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+        Claims
+      </button>
+      <button class="ni">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Analytics
+      </button>
+      <button class="ni">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Profile
+      </button>
+    </div>
+  </div>
+
+  <!-- SIMULATE -->
+  <div class="screen" id="simulate">
+    <div class="app-bar">
+      <div class="wordmark">Rain<em>Shield</em></div>
+      <button class="back-btn" onclick="go('dashboard')">Back</button>
+    </div>
+    <div class="ph">Disruption detected</div>
+    <div class="ps">Evaluating all three parametric trigger conditions.</div>
+    <div class="body">
+      <div class="status-card sc-bad" style="margin-bottom:16px;">
+        <div class="sc-row"><div class="dot d-bad"></div><div class="sc-title">Heavy rainfall alert — Kattankulathur</div></div>
+        <div class="sc-desc">All three conditions must be met before routing to fraud validation.</div>
+      </div>
+      <div class="mrow flagged">
+        <div><div class="m-name">Rainfall Intensity</div><div class="m-note">27 mm/hr — threshold is 20 mm/hr</div></div>
+        <div class="m-val bad">Exceeded</div>
+      </div>
+      <div class="mrow flagged">
+        <div><div class="m-name">Delivery Activity Drop</div><div class="m-note">89% drop in 12 minutes</div></div>
+        <div class="m-val bad">Confirmed</div>
+      </div>
+      <div class="mrow flagged">
+        <div><div class="m-name">Event Duration</div><div class="m-note">47 minutes — threshold is 30 min</div></div>
+        <div class="m-val bad">Met</div>
+      </div>
+      <div class="div-line"></div>
+      <div class="note">All 3 conditions satisfied. Request is being routed to the <strong>Anti-Spoofing Engine</strong> before any payout is approved.</div>
+      <div style="height:20px"></div>
+      <button class="btn btn-fill" onclick="go('fraud')">Run Fraud Validation</button>
+    </div>
+  </div>
+
+  <!-- FRAUD CHECK -->
+  <div class="screen" id="fraud">
+    <div class="app-bar">
+      <div class="wordmark">Rain<em>Shield</em></div>
+      <button class="back-btn" onclick="go('simulate')">Back</button>
+    </div>
+    <div class="ph">Anti-Spoofing Engine</div>
+    <div class="ps">Multi-layer validation. GPS alone is not sufficient for approval.</div>
+    <div class="body" id="fraud-body"></div>
+  </div>
+
+  <!-- PAYOUT -->
+  <div class="screen" id="payout">
+    <div class="app-bar">
+      <div class="wordmark">Rain<em>Shield</em></div>
+    </div>
+    <div class="body">
+      <div class="pay-hero">
+        <div class="pay-circle">
+          <svg class="ck" viewBox="0 0 26 26"><polyline points="4,14 10,20 22,7"/></svg>
+        </div>
+        <div class="pay-amt">Rs. 150</div>
+        <div class="pay-lbl">Payout approved and disbursed</div>
+        <div class="upi-chip">Sent via UPI — ravi.kumar@upi</div>
+        <div class="pay-card">
+          <div class="pr"><span class="pr-k">Event</span><span class="pr-v">Heavy Rainfall</span></div>
+          <div class="pr"><span class="pr-k">Duration</span><span class="pr-v">52 minutes</span></div>
+          <div class="pr"><span class="pr-k">Intensity</span><span class="pr-v">27 mm/hr</span></div>
+          <div class="pr"><span class="pr-k">Validation</span><span class="pr-v ok">High Confidence (94%)</span></div>
+          <div class="pr"><span class="pr-k">Amount</span><span class="pr-v ok">Rs. 150</span></div>
+          <div class="pr"><span class="pr-k">Status</span><span class="pr-v ok">Settled</span></div>
+        </div>
+      </div>
+      <div class="note" style="margin-bottom:16px;">No claim was filed. The system detected the disruption, validated location and behavior, confirmed the weather event, and processed the payout automatically.</div>
+      <button class="btn btn-fill" onclick="go('dashboard')">Back to Dashboard</button>
+    </div>
+  </div>
+
+  <!-- CLAIMS -->
+  <div class="screen" id="claims">
+    <div class="app-bar">
+      <div class="wordmark">Rain<em>Shield</em></div>
+      <div class="avatar">RK</div>
+    </div>
+    <div class="ph">Claims history</div>
+    <div class="ps">Standard Plan — current week</div>
+    <div class="body">
+      <div class="note" style="padding:0; overflow:hidden;">
+        <div class="cl-item">
+          <div class="cl-top">
+            <div><div class="cl-title">Heavy Rain — Kattankulathur</div><div class="cl-meta">Mar 19 — 6:30 PM — 52 minutes</div></div>
+            <div class="cl-amt">+Rs.150</div>
+          </div>
+          <span class="pill p-ok">Auto-settled</span>
+        </div>
+        <div class="cl-item">
+          <div class="cl-top">
+            <div><div class="cl-title">Moderate Rain — Tambaram</div><div class="cl-meta">Mar 16 — 3:10 PM — 38 minutes</div></div>
+            <div class="cl-amt">+Rs.100</div>
+          </div>
+          <span class="pill p-ok">Auto-settled</span>
+        </div>
+        <div class="cl-item">
+          <div class="cl-top">
+            <div><div class="cl-title">Attempted GPS Spoof</div><div class="cl-meta">Mar 14 — 9:45 PM — flagged by AI</div></div>
+            <div class="cl-amt bad">Rs. 0</div>
+          </div>
+          <span class="pill" style="background:var(--bad-bg);color:var(--bad-text);border:1px solid var(--bad-border);">Fraud blocked</span>
+        </div>
+      </div>
+      <div class="sec-lbl" style="margin-top:18px;">This week</div>
+      <div class="note" style="padding:0;">
+        <div class="pr"><span class="pr-k">Total Paid Out</span><span class="pr-v ok">Rs. 250</span></div>
+        <div class="pr"><span class="pr-k">Premium Charged</span><span class="pr-v">Rs. 40</span></div>
+        <div class="pr"><span class="pr-k">Fraud Attempts Blocked</span><span class="pr-v" style="color:var(--bad-text)">1</span></div>
+      </div>
+    </div>
+    <div class="bnav">
+      <button class="ni" onclick="go('dashboard')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Home
+      </button>
+      <button class="ni active">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+        Claims
+      </button>
+      <button class="ni">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Analytics
+      </button>
+      <button class="ni">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Profile
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'activating') startActivating();
+  if (id === 'fraud') startFraud();
+}
+
+function selPlan(p) {
+  ['basic','standard','pro'].forEach(x => document.getElementById('pc-'+x).classList.remove('sel'));
+  document.getElementById('pc-'+p).classList.add('sel');
+}
+
+function startActivating() {
+  const msgs = ['Registering your policy...','Connecting to weather API...','Calibrating fraud detection model...','Activating zone monitoring...','Done.'];
+  let i = 0;
+  const el = document.getElementById('act-msg');
+  const t = setInterval(() => {
+    i++;
+    if (i < msgs.length) { el.textContent = msgs[i]; }
+    else { clearInterval(t); setTimeout(() => go('dashboard'), 300); }
+  }, 650);
+}
+
+const checks = [
+  { n:'01', title:'GPS Location Check',         detail:'Cross-referencing reported GPS with cell tower triangulation.', badge:'Checking', cls:'p-chk', delay:0 },
+  { n:'02', title:'Cell Tower Triangulation',   detail:'Device confirmed in Kattankulathur — matches GPS location.', badge:'Pass', cls:'p-ok', delay:700 },
+  { n:'03', title:'Accelerometer Analysis',     detail:'Device stationary for 48 minutes. Consistent with a road blockage, not voluntary rest.', badge:'Pass', cls:'p-ok', delay:1400 },
+  { n:'04', title:'Delivery Activity Log',      detail:'Last accepted order at 6:28 PM. Zero orders since. Pattern matches disruption.', badge:'Pass', cls:'p-ok', delay:2100 },
+  { n:'05', title:'Network Pattern Check',      detail:'No VPN or proxy detected. Connection behavior matches outdoor mobile usage.', badge:'Pass', cls:'p-ok', delay:2800 },
+  { n:'06', title:'Behavioral History Match',   detail:'User patterns within normal range. No anomaly flags in the last 90 days.', badge:'Pass', cls:'p-ok', delay:3500 },
+  { n:'07', title:'Confidence Score: 94%',      detail:'All 6 validation signals consistent. Genuine disruption confirmed. Payout approved.', badge:'High Confidence', cls:'p-ok', delay:4200 },
+];
+
+function startFraud() {
+  const body = document.getElementById('fraud-body');
+  body.innerHTML = '';
+  checks.forEach((c, i) => {
+    setTimeout(() => {
+      const d = document.createElement('div');
+      d.className = 'fi-item';
+      d.innerHTML = `
+        <div class="fi-num">${c.n}</div>
+        <div><div class="fi-title">${c.title}</div><div class="fi-detail">${c.detail}</div></div>
+        <div class="pill ${c.cls}">${c.badge}</div>
+      `;
+      body.appendChild(d);
+      body.scrollTop = body.scrollHeight;
+      if (i === checks.length - 1) {
+        setTimeout(() => {
+          const btn = document.createElement('button');
+          btn.className = 'btn btn-fill';
+          btn.style.marginTop = '20px';
+          btn.textContent = 'Process Payout';
+          btn.onclick = () => go('payout');
+          body.appendChild(btn);
+          body.scrollTop = body.scrollHeight;
+        }, 300);
+      }
+    }, c.delay);
+  });
+}
+</script>
+</body>
+</html>
