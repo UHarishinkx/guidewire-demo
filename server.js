@@ -100,7 +100,7 @@ class AutomationEngine {
   // Check all automation triggers for a user
   checkTriggers(userId) {
     const user = users.find(u => u.id === userId);
-    const zone = user ? ZONES[user.zone] : ZONES['Kattankulathur'];
+    const zone = user ? (ZONES[user.zone] || ZONES['Kattankulathur']) : ZONES['Kattankulathur'];
     const notifications = [];
 
     // Demo notifications for user 1000 (Ravi Kumar in Kattankulathur)
@@ -489,7 +489,7 @@ function performFraudDetection(claimData, user) {
 
   // Check 1: GPS anomaly detection
   const userZone = user.zone;
-  const zoneData = ZONES[userZone];
+  const zoneData = ZONES[userZone] || ZONES['Kattankulathur'];
   const distance = calculateDistance(
     zoneData.coordinates.lat,
     zoneData.coordinates.lng,
