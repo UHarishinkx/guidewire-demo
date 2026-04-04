@@ -11,13 +11,14 @@ app.use(express.static('.'));
 // ==================== ROOT ROUTE ====================
 app.get('/', (req, res) => {
   // Vercel-compatible root route handler
-  try {
-    // For Vercel serverless environment
-    const filePath = path.resolve(process.cwd(), 'index.html');
-    
-    if (fs.existsSync(filePath)) {
-      return res.sendFile(filePath);
-    }
+  const filePath = path.resolve(process.cwd(), 'index.html');
+  
+  if (fs.existsSync(filePath)) {
+    return res.sendFile(filePath);
+  } else {
+    return res.status(404).send('Index file not found');
+  }
+});
 
 // In-memory database
 let users = [];
