@@ -7,6 +7,15 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(express.static('.'));
+// ==================== ROOT ROUTE ====================
+app.get('/', (req, res) => {
+  const indexPath = path.join(__dirname, 'index.html');
+  if (fs.existsSync(indexPath)) {
+    res.sendFile(indexPath);
+  } else {
+    res.send('Server is running 🚀');
+  }
+});
 
 // In-memory database
 let users = [];
