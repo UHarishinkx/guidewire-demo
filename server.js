@@ -7,15 +7,15 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(express.static('.'));
+
 // ==================== ROOT ROUTE ====================
 app.get('/', (req, res) => {
-  const indexPath = path.join(__dirname, 'index.html');
-  if (fs.existsSync(indexPath)) {
-    res.sendFile(indexPath);
-  } else {
-    res.send('Server is running 🚀');
-  }
-});
+  // Try multiple path resolutions for compatibility with Vercel and local environments
+  const potentialPaths = [
+    path.join(__dirname, 'index.html'),
+    path.join(process.cwd(), 'index.html'),
+    path.join(__dirname, '..', 'index.html')
+  ];
 
 // In-memory database
 let users = [];
