@@ -8,6 +8,17 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static('.'));
 
+// ==================== ROOT ROUTE ====================
+app.get('/', (req, res) => {
+  // Vercel-compatible root route handler
+  try {
+    // For Vercel serverless environment
+    const filePath = path.resolve(process.cwd(), 'index.html');
+    
+    if (fs.existsSync(filePath)) {
+      return res.sendFile(filePath);
+    }
+
 // In-memory database
 let users = [];
 let policies = [];
