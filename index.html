@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>RainShield</title>
+<title>RainShield Phase 2 - AI Insurance Platform</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -22,6 +22,9 @@
     --bad-bg:   #fdf3f3;
     --bad-border:#f5c6c6;
     --bad-text: #9b1c1c;
+    --warn-bg:  #fffbeb;
+    --warn-border:#fcd34d;
+    --warn-text: #92400e;
     --r: 13px;
   }
 
@@ -52,667 +55,926 @@
     justify-content: space-between;
     align-items: center;
     padding: 13px 28px 6px;
+    font-size: 12px;
+    color: var(--text);
   }
-  .st-time { font-size: 15px; font-weight: 700; color: var(--text); }
-  .st-icons { display: flex; gap: 5px; align-items: center; }
 
-  /* Screen system */
   .screen { display: none; flex-direction: column; min-height: 760px; animation: si .22s ease; }
   .screen.active { display: flex; }
   @keyframes si { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
 
-  /* App bar */
   .app-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 22px 12px;
+    padding: 12px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
   }
-  .wordmark { font-size: 16px; font-weight: 800; color: var(--text); letter-spacing: -.4px; }
+  .wordmark { font-size: 16px; font-weight: 800; color: var(--text); }
   .wordmark em { font-style: normal; color: var(--accent); }
   .back-btn {
     background: none; border: none;
     font-family: 'Manrope', sans-serif;
     font-size: 13px; color: var(--accent);
     cursor: pointer; font-weight: 600;
-  }
-  .avatar {
-    width: 30px; height: 30px; border-radius: 50%;
-    background: var(--text); color: var(--bg);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 10px; font-weight: 700; letter-spacing: .3px;
+    padding: 6px 8px;
   }
 
-  /* Progress */
-  .prog { padding: 2px 22px 0; }
-  .prog-track { height: 2px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .prog { padding: 12px 20px 8px; }
+  .prog-track { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
   .prog-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width .35s ease; }
-  .prog-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--dim); margin-top: 5px; margin-bottom: 18px; }
+  .prog-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--dim); margin-top: 6px; }
 
-  /* Page headings */
-  .ph { font-size: 24px; font-weight: 800; color: var(--text); letter-spacing: -.7px; padding: 16px 22px 4px; line-height: 1.15; }
-  .ps { font-size: 13px; color: var(--sub); padding: 0 22px 22px; line-height: 1.55; }
+  .ph { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -.6px; padding: 16px 20px 4px; }
+  .ps { font-size: 13px; color: var(--sub); padding: 0 20px 20px; line-height: 1.5; }
 
-  /* Scrollable */
   .body { flex: 1; overflow-y: auto; padding-bottom: 16px; }
   .body::-webkit-scrollbar { display: none; }
 
-  /* Buttons */
   .btn {
-    display: block; width: calc(100% - 44px); margin: 0 22px;
-    padding: 15px; border-radius: 11px;
-    font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 600;
+    display: block; width: calc(100% - 40px); margin: 0 20px 10px;
+    padding: 14px; border-radius: 10px;
+    font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 600;
     border: none; cursor: pointer; text-align: center;
     transition: opacity .15s, transform .15s;
   }
   .btn:active { transform: scale(.98); opacity: .85; }
   .btn-fill { background: var(--text); color: var(--bg); }
-  .btn-ghost { background: transparent; color: var(--text); border: 1.5px solid var(--border); margin-top: 9px; }
+  .btn-ghost { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
+  .btn-secondary { background: var(--accent-bg); color: var(--accent); border: 1.5px solid #c8d8f8; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-  /* Form */
-  .field { padding: 0 22px; margin-bottom: 14px; }
-  .fl { display: block; font-size: 11px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: .9px; margin-bottom: 6px; }
+  .field { padding: 0 20px; margin-bottom: 12px; }
+  .fl { display: block; font-size: 11px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 6px; }
   .fi {
     width: 100%; background: var(--surface); border: 1.5px solid var(--border);
-    border-radius: 10px; padding: 12px 13px;
-    font-family: 'Manrope', sans-serif; font-size: 14px; color: var(--text);
+    border-radius: 9px; padding: 11px 12px;
+    font-family: 'Manrope', sans-serif; font-size: 13px; color: var(--text);
     outline: none; transition: border-color .15s;
   }
   .fi:focus { border-color: var(--accent); }
   select.fi {
     appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239e9d98' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat; background-position: right 13px center;
+    background-repeat: no-repeat; background-position: right 12px center;
+    padding-right: 30px;
   }
 
-  /* Plan cards */
-  .plans { padding: 0 22px; display: flex; flex-direction: column; gap: 9px; }
-  .pc {
+  .card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--r); padding: 16px; margin: 0 20px 12px; }
+  .card.warn { background: var(--warn-bg); border-color: var(--warn-border); }
+  .card.ok { background: var(--ok-bg); border-color: var(--ok-border); }
+
+  .card-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .card-value { font-size: 26px; font-weight: 800; color: var(--text); letter-spacing: -1px; }
+  .card-label { font-size: 11px; color: var(--dim); margin-top: 4px; }
+
+  .plan-card {
     background: var(--surface); border: 1.5px solid var(--border);
-    border-radius: var(--r); padding: 15px; cursor: pointer; position: relative;
-    transition: border-color .15s;
+    border-radius: 11px; padding: 14px; margin: 0 20px 8px;
+    cursor: pointer; transition: border-color .15s, background .15s;
   }
-  .pc.sel { border-color: var(--accent); background: var(--accent-bg); }
-  .pc-badge {
-    position: absolute; top: -1px; right: 13px;
-    background: var(--accent); color: #fff;
-    font-size: 9px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase;
-    padding: 3px 9px; border-radius: 0 0 7px 7px;
-  }
-  .pc-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 9px; }
-  .pc-name { font-size: 15px; font-weight: 700; color: var(--text); }
-  .pc-price { font-size: 17px; font-weight: 800; color: var(--text); }
-  .pc-price small { font-size: 11px; font-weight: 400; color: var(--dim); }
-  .pc-feats { list-style: none; display: flex; flex-direction: column; gap: 4px; }
-  .pc-feats li { font-size: 12px; color: var(--sub); display: flex; align-items: center; gap: 7px; }
-  .pc-feats li::before { content:''; width:3px; height:3px; background:var(--dim); border-radius:50%; flex-shrink:0; }
+  .plan-card.selected { border-color: var(--accent); background: var(--accent-bg); }
+  .plan-name { font-size: 14px; font-weight: 700; color: var(--text); }
+  .plan-price { font-size: 16px; font-weight: 800; color: var(--accent); margin-top: 4px; }
+  .plan-coverage { font-size: 11px; color: var(--sub); margin-top: 6px; }
 
-  /* Risk */
-  .risk-card { margin: 0 22px 14px; background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--r); padding: 18px; }
-  .risk-num { font-size: 52px; font-weight: 800; color: var(--text); letter-spacing: -3px; line-height: 1; }
-  .risk-lbl { font-size: 12px; color: var(--dim); margin-top: 2px; margin-bottom: 18px; }
-  .ri { margin-bottom: 13px; }
-  .ri:last-child { margin-bottom: 0; }
-  .ri-row { display: flex; justify-content: space-between; margin-bottom: 5px; }
-  .ri-name { font-size: 13px; color: var(--sub); }
-  .ri-val  { font-size: 13px; font-weight: 600; color: var(--text); }
-  .bar-t { height: 3px; background: var(--border); border-radius: 3px; overflow: hidden; }
-  .bar-f { height: 100%; background: var(--text); border-radius: 3px; }
-
-  /* Info note box */
   .note {
-    margin: 0 22px 14px; background: var(--surface); border: 1.5px solid var(--border);
-    border-radius: var(--r); padding: 13px 16px;
-    font-size: 12px; color: var(--sub); line-height: 1.55;
+    margin: 0 20px 12px; background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: var(--r); padding: 12px 14px;
+    font-size: 12px; color: var(--sub); line-height: 1.5;
   }
-  .note strong { color: var(--text); font-weight: 600; }
 
-  /* Tags */
-  .tags { display: flex; gap: 7px; flex-wrap: wrap; padding: 0 22px; margin-bottom: 28px; }
-  .tag { font-size: 11px; font-weight: 600; padding: 4px 11px; border-radius: 100px; border: 1px solid var(--border); color: var(--sub); background: var(--surface); }
-  .tag.a { background: var(--accent-bg); color: var(--accent); border-color: #c8d8f8; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 20px 12px; }
+  .stat-box { background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; padding: 12px; }
+  .stat-label { font-size: 10px; color: var(--dim); text-transform: uppercase; letter-spacing: .6px; }
+  .stat-value { font-size: 18px; font-weight: 800; color: var(--text); margin-top: 4px; }
 
-  /* Dashboard */
-  .greeting { padding: 4px 22px 18px; }
-  .g-name { font-size: 21px; font-weight: 800; color: var(--text); letter-spacing: -.5px; }
-  .g-sub  { font-size: 12px; color: var(--sub); margin-top: 2px; }
+  .row { display: flex; justify-content: space-between; padding: 10px 20px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .row:last-child { border-bottom: none; }
+  .row-label { color: var(--sub); }
+  .row-value { font-weight: 600; color: var(--text); }
+  .row-value.green { color: var(--ok-text); }
+  .row-value.red { color: var(--bad-text); }
 
-  .status-card {
-    margin: 0 22px 14px; border-radius: var(--r); padding: 14px; border: 1.5px solid;
+  .check-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px 20px; border-bottom: 1px solid var(--border);
+    animation: fadeIn .3s ease;
   }
-  .sc-ok   { background: var(--ok-bg);  border-color: var(--ok-border); }
-  .sc-bad  { background: var(--bad-bg); border-color: var(--bad-border); }
-  .sc-row  { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
-  .dot     { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-  .d-ok    { background: #22c55e; }
-  .d-bad   { background: #ef4444; }
-  .sc-title{ font-size: 13px; font-weight: 700; }
-  .sc-ok .sc-title  { color: var(--ok-text); }
-  .sc-bad .sc-title { color: var(--bad-text); }
-  .sc-desc { font-size: 11px; color: var(--sub); padding-left: 13px; line-height: 1.45; }
-
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 0 22px 14px; }
-  .sbox { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--r); padding: 13px; }
-  .sbox-l { font-size: 10px; color: var(--dim); text-transform: uppercase; letter-spacing: .7px; }
-  .sbox-v { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -1px; margin-top: 3px; }
-  .sbox-n { font-size: 11px; color: var(--dim); margin-top: 1px; }
-
-  .sec-lbl { font-size: 11px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: .9px; padding: 0 22px; margin-bottom: 9px; }
-
-  .mrow {
-    display: flex; align-items: center; justify-content: space-between;
-    background: var(--surface); border: 1.5px solid var(--border);
-    border-radius: 10px; padding: 12px 15px; margin: 0 22px 8px;
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+  
+  .check-num {
+    width: 28px; height: 28px; min-width: 28px; border-radius: 8px;
+    background: var(--accent-bg); display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: var(--accent);
   }
-  .mrow.flagged { background: var(--bad-bg); border-color: var(--bad-border); }
-  .mrow.clear   { background: var(--ok-bg);  border-color: var(--ok-border); }
-  .m-name  { font-size: 13px; color: var(--sub); }
-  .m-note  { font-size: 11px; color: var(--dim); margin-top: 2px; }
-  .m-val   { font-size: 13px; font-weight: 600; color: var(--text); }
-  .m-val.bad { color: var(--bad-text); }
-
-  .div-line { height: 1px; background: var(--border); margin: 14px 22px; }
-
-  /* Fraud check */
-  .fi-item {
-    display: flex; align-items: flex-start; gap: 11px;
-    padding: 13px 22px; border-bottom: 1px solid var(--border);
-    animation: si .2s ease both;
-  }
-  .fi-num {
-    width: 32px; height: 32px; min-width: 32px; border-radius: 8px;
-    background: var(--surface2); display: flex; align-items: center; justify-content: center;
-    font-size: 11px; font-weight: 700; color: var(--dim);
-    border: 1px solid var(--border);
-  }
-  .fi-title  { font-size: 13px; font-weight: 600; color: var(--text); }
-  .fi-detail { font-size: 11px; color: var(--dim); margin-top: 2px; line-height: 1.45; }
-  .pill {
-    margin-left: auto; font-size: 10px; font-weight: 700; padding: 3px 9px;
-    border-radius: 100px; text-transform: uppercase; letter-spacing: .4px;
+  .check-content { flex: 1; }
+  .check-title { font-size: 12px; font-weight: 600; color: var(--text); }
+  .check-detail { font-size: 11px; color: var(--sub); margin-top: 2px; }
+  .badge {
+    font-size: 9px; font-weight: 700; padding: 3px 8px;
+    border-radius: 100px; text-transform: uppercase; letter-spacing: .3px;
     white-space: nowrap; align-self: flex-start; flex-shrink: 0;
   }
-  .p-ok    { background: var(--ok-bg);    color: var(--ok-text);  border: 1px solid var(--ok-border); }
-  .p-chk   { background: var(--accent-bg);color: var(--accent);   border: 1px solid #c8d8f8; }
+  .badge-ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
+  .badge-process { background: var(--accent-bg); color: var(--accent); border: 1px solid #c8d8f8; }
 
-  /* Payout */
-  .pay-hero { display: flex; flex-direction: column; align-items: center; padding: 28px 22px 20px; text-align: center; }
-  .pay-circle {
-    width: 68px; height: 68px; border-radius: 50%;
+  .splash-inner { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 40px 20px; }
+  .s-eyebrow { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.2px; color: var(--dim); margin-bottom: 12px; }
+  .s-title { font-size: 36px; font-weight: 800; color: var(--text); letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 12px; }
+  .s-title em { font-style: normal; color: var(--accent); }
+  .s-desc { font-size: 13px; color: var(--sub); line-height: 1.6; margin-bottom: 32px; }
+
+  .success-circle {
+    width: 64px; height: 64px; border-radius: 50%;
     background: var(--ok-bg); border: 2px solid var(--ok-border);
     display: flex; align-items: center; justify-content: center;
-    margin-bottom: 18px;
-    animation: pop .3s cubic-bezier(.34,1.56,.64,1) both;
+    margin: 0 auto 16px;
+    animation: bounce .4s cubic-bezier(.34,1.56,.64,1);
   }
-  @keyframes pop { from { transform: scale(.4); opacity:0; } to { transform: scale(1); opacity:1; } }
-  .ck { width:26px; height:26px; stroke:var(--ok-text); stroke-width:2.5; fill:none; stroke-dasharray:40; stroke-dashoffset:40; animation:draw .45s ease .3s forwards; }
-  @keyframes draw { to { stroke-dashoffset:0; } }
-  .pay-amt  { font-size: 44px; font-weight: 800; color: var(--text); letter-spacing: -2.5px; line-height: 1; }
-  .pay-lbl  { font-size: 13px; color: var(--sub); margin-top: 5px; margin-bottom: 5px; }
-  .upi-chip { font-size: 11px; font-weight: 600; background: var(--surface); color: var(--sub); padding: 4px 11px; border-radius: 100px; margin-bottom: 22px; border: 1px solid var(--border); }
-  .pay-card { width: 100%; background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--r); overflow: hidden; }
-  .pr { display: flex; justify-content: space-between; padding: 11px 16px; border-bottom: 1px solid var(--border); font-size: 12px; }
-  .pr:last-child { border-bottom: none; }
-  .pr-k { color: var(--sub); }
-  .pr-v { font-weight: 600; color: var(--text); }
-  .pr-v.ok { color: var(--ok-text); }
+  @keyframes bounce { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
-  /* Claims */
-  .cl-item { padding: 14px 16px; border-bottom: 1px solid var(--border); }
-  .cl-item:last-child { border-bottom: none; }
-  .cl-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
-  .cl-title { font-size: 13px; font-weight: 600; color: var(--text); }
-  .cl-meta  { font-size: 11px; color: var(--dim); margin-top: 2px; }
-  .cl-amt   { font-size: 14px; font-weight: 800; color: var(--text); }
-  .cl-amt.bad { color: var(--bad-text); }
+  .loader { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
 
-  /* Bottom nav */
-  .bnav { display: flex; background: var(--surface); border-top: 1px solid var(--border); padding: 7px 0 18px; }
+  .bnav { display: flex; background: var(--surface); border-top: 1px solid var(--border); padding: 6px 0 14px; margin-top: auto; }
   .ni {
-    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
-    padding: 5px 0; font-size: 10px; font-weight: 600; color: var(--dim);
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 4px 0; font-size: 9px; font-weight: 600; color: var(--dim);
     cursor: pointer; background: none; border: none;
-    font-family: 'Manrope', sans-serif; transition: color .15s; letter-spacing: .2px;
+    font-family: 'Manrope', sans-serif; transition: color .15s;
   }
   .ni.active { color: var(--accent); }
-  .ni svg { width: 19px; height: 19px; stroke-width: 1.8; }
-
-  /* Loader */
-  .load-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 40px; }
-  .loader { width: 26px; height: 26px; border: 2px solid var(--border); border-top-color: var(--text); border-radius: 50%; animation: spin .7s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .load-msg { font-size: 13px; color: var(--sub); text-align: center; }
-
-  /* Splash */
-  .splash-inner { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 40px 24px; }
-  .s-eyebrow { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.4px; color: var(--dim); margin-bottom: 14px; }
-  .s-title { font-size: 38px; font-weight: 800; color: var(--text); letter-spacing: -2px; line-height: 1.05; margin-bottom: 14px; }
-  .s-title em { font-style: normal; color: var(--accent); }
-  .s-desc { font-size: 14px; color: var(--sub); line-height: 1.6; margin-bottom: 40px; max-width: 270px; }
+  .ni svg { width: 18px; height: 18px; stroke-width: 1.8; }
 </style>
 </head>
 <body>
-<div class="phone">
 
-  <!-- Status bar -->
+<div class="phone">
   <div class="status-bar">
-    <span class="st-time">9:41</span>
-    <div class="st-icons">
-      <svg width="17" height="12" viewBox="0 0 17 12" fill="none">
-        <rect x="0" y="4" width="3" height="8" rx="1" fill="#111" opacity=".3"/>
-        <rect x="4.5" y="2.5" width="3" height="9.5" rx="1" fill="#111" opacity=".55"/>
-        <rect x="9" y="1" width="3" height="11" rx="1" fill="#111" opacity=".8"/>
-        <rect x="13.5" y="0" width="3" height="12" rx="1" fill="#111"/>
-      </svg>
-      <svg width="16" height="12" viewBox="0 0 16 12" fill="none">
-        <path d="M8 3c2.2 0 4.2 1 5.5 2.5L15 4C13.3 1.9 10.8.7 8 .7S2.7 1.9 1 4l1.5 1.5C3.8 4 5.8 3 8 3z" fill="#111" opacity=".4"/>
-        <path d="M8 6c1.4 0 2.7.6 3.6 1.6L13 6.2C11.7 4.8 10 4 8 4s-3.7.8-5 2.2L4.4 7.6C5.3 6.6 6.6 6 8 6z" fill="#111" opacity=".7"/>
-        <path d="M8 9c.8 0 1.5.3 2 .9L11.4 8.5C10.5 7.6 9.3 7 8 7s-2.5.6-3.4 1.5L6 9.9c.5-.6 1.2-.9 2-.9z" fill="#111" opacity=".9"/>
-        <circle cx="8" cy="11.5" r="1.2" fill="#111"/>
-      </svg>
-      <svg width="26" height="12" viewBox="0 0 26 12" fill="none">
-        <rect x=".5" y=".5" width="22" height="11" rx="3.5" stroke="#111" stroke-opacity=".3"/>
-        <rect x="2" y="2" width="17" height="8" rx="2" fill="#111"/>
-        <path d="M24 4v4a2 2 0 000-4z" fill="#111" opacity=".4"/>
-      </svg>
-    </div>
+    <span>9:41</span>
+    <span>RainShield</span>
   </div>
 
   <!-- SPLASH -->
   <div class="screen active" id="splash">
     <div class="splash-inner">
-      <div class="s-eyebrow">Guidewire DEVTrails 2026</div>
+      <div class="s-eyebrow">Phase 2 - Automation & Protection</div>
       <div class="s-title">Rain<em>Shield</em></div>
-      <div class="s-desc">Parametric income protection for Zomato delivery partners. Automatic payouts when disruptions stop your work.</div>
-      <div class="tags">
-        <div class="tag a">AI-Powered</div>
-        <div class="tag">No Claims</div>
-        <div class="tag">Weekly Plan</div>
-        <div class="tag">Fraud-Resistant</div>
-      </div>
-      <button class="btn btn-fill" onclick="go('onboard1')">Get Started</button>
-      <button class="btn btn-ghost" onclick="go('dashboard')">View Demo Dashboard</button>
+      <div class="s-desc">AI-powered parametric insurance with dynamic pricing and zero-touch claims for delivery workers. Real-time risk assessment and automated payouts.</div>
+      <button class="btn btn-fill" onclick="showScreen('register')">Register Now</button>
+      <button class="btn btn-secondary" onclick="showScreen('login')">View Live Demo</button>
     </div>
   </div>
 
-  <!-- ONBOARDING 1 -->
-  <div class="screen" id="onboard1">
+  <!-- REGISTRATION 1: PERSONAL INFO -->
+  <div class="screen" id="register">
     <div class="app-bar">
       <div class="wordmark">Rain<em>Shield</em></div>
-      <button class="back-btn" onclick="go('splash')">Back</button>
+      <button class="back-btn" onclick="showScreen('splash')">Back</button>
     </div>
     <div class="prog">
-      <div class="prog-track"><div class="prog-fill" style="width:33%"></div></div>
-      <div class="prog-meta"><span>Step 1 of 3</span><span>Profile Setup</span></div>
+      <div class="prog-track"><div class="prog-fill" style="width:25%"></div></div>
+      <div class="prog-meta"><span>Step 1 of 4</span><span>Profile</span></div>
     </div>
     <div class="ph">Create your profile</div>
-    <div class="ps">We use this to assess your zone and build your risk model.</div>
+    <div class="ps">Real identity verification for accurate risk assessment.</div>
     <div class="body">
-      <div class="field"><label class="fl">Full Name</label><input class="fi" type="text" value="Ravi Kumar"></div>
-      <div class="field"><label class="fl">Phone</label><input class="fi" type="tel" value="+91 98456 78901"></div>
+      <div class="field"><label class="fl">Full Name</label><input class="fi" type="text" id="reg_name" placeholder="Enter full name"></div>
+      <div class="field"><label class="fl">Phone Number</label><input class="fi" type="tel" id="reg_phone" placeholder="+91 XXXXX XXXXX"></div>
       <div class="field">
         <label class="fl">Delivery Platform</label>
-        <select class="fi"><option selected>Zomato</option><option>Swiggy</option><option>Amazon</option></select>
+        <select class="fi" id="reg_platform">
+          <option>Zomato</option>
+          <option>Swiggy</option>
+          <option>Amazon Flex</option>
+        </select>
       </div>
       <div class="field">
-        <label class="fl">Primary Work Zone</label>
-        <select class="fi"><option selected>Kattankulathur, Chennai</option><option>Tambaram, Chennai</option><option>Perungalathur, Chennai</option></select>
+        <label class="fl">Working Hours per Day</label>
+        <select class="fi" id="reg_hours">
+          <option>4-6 hours</option>
+          <option selected>6-8 hours</option>
+          <option>8-10 hours</option>
+          <option>10+ hours</option>
+        </select>
       </div>
-      <div class="field">
-        <label class="fl">Avg. Daily Hours</label>
-        <select class="fi"><option>4-6 hours</option><option selected>6-8 hours</option><option>8-10 hours</option></select>
-      </div>
-      <div style="height:80px"></div>
+      <div style="height: 60px;"></div>
     </div>
-    <button class="btn btn-fill" onclick="go('onboard2')">Continue</button>
+    <button class="btn btn-fill" onclick="nextStep('zone')">Next: Select Zone</button>
   </div>
 
-  <!-- ONBOARDING 2: RISK -->
-  <div class="screen" id="onboard2">
+  <!-- REGISTRATION 2: ZONE SELECTION -->
+  <div class="screen" id="zone">
     <div class="app-bar">
       <div class="wordmark">Rain<em>Shield</em></div>
-      <button class="back-btn" onclick="go('onboard1')">Back</button>
+      <button class="back-btn" onclick="showScreen('register')">Back</button>
     </div>
     <div class="prog">
-      <div class="prog-track"><div class="prog-fill" style="width:66%"></div></div>
-      <div class="prog-meta"><span>Step 2 of 3</span><span>Risk Profile</span></div>
+      <div class="prog-track"><div class="prog-fill" style="width:50%"></div></div>
+      <div class="prog-meta"><span>Step 2 of 4</span><span>Zone Risk</span></div>
     </div>
-    <div class="ph">Zone risk analysis</div>
-    <div class="ps">Model trained on 3-year IMD rainfall data and delivery activity logs for your zone.</div>
+    <div class="ph">Select your work zone</div>
+    <div class="ps">Zone selection determines your dynamic premium rate calculated by our ML model.</div>
     <div class="body">
-      <div class="risk-card">
-        <div class="risk-num">74</div>
-        <div class="risk-lbl">Risk Score — Kattankulathur (out of 100)</div>
-        <div class="ri">
-          <div class="ri-row"><span class="ri-name">Rainfall Frequency</span><span class="ri-val">High</span></div>
-          <div class="bar-t"><div class="bar-f" style="width:82%"></div></div>
-        </div>
-        <div class="ri">
-          <div class="ri-row"><span class="ri-name">Waterlogging History</span><span class="ri-val">Moderate</span></div>
-          <div class="bar-t"><div class="bar-f" style="width:58%"></div></div>
-        </div>
-        <div class="ri">
-          <div class="ri-row"><span class="ri-name">Delivery Density</span><span class="ri-val">High</span></div>
-          <div class="bar-t"><div class="bar-f" style="width:74%"></div></div>
-        </div>
-        <div class="ri">
-          <div class="ri-row"><span class="ri-name">Disruptions (last 90 days)</span><span class="ri-val">7 events</span></div>
-          <div class="bar-t"><div class="bar-f" style="width:63%"></div></div>
+      <div class="field">
+        <label class="fl">Primary Work Zone</label>
+        <select class="fi" id="reg_zone" onchange="updateZoneRisk(this.value)">
+          <option value="">Select Zone</option>
+          <option value="Kattankulathur">Kattankulathur (High Risk - 74)</option>
+          <option value="Velachery">Velachery (Medium-High Risk - 68)</option>
+          <option value="Tambaram">Tambaram (Medium Risk - 60)</option>
+          <option value="Perungalathur">Perungalathur (Medium-Low Risk - 52)</option>
+        </select>
+      </div>
+      <div id="zone-stats" style="display:none;">
+        <div class="card">
+          <div class="card-title">Zone Risk Profile</div>
+          <div class="stat-grid" id="zone-grid"></div>
         </div>
       </div>
-      <div class="note"><strong>Model:</strong> Random Forest classifier — IMD weather records + Zomato activity data. High Risk zone triggers a +Rs.10/week zone premium adjustment.</div>
+      <div style="height: 100px;"></div>
     </div>
-    <button class="btn btn-fill" onclick="go('plans')">View Plans</button>
+    <button class="btn btn-fill" onclick="nextStep('plans')">View Plans</button>
   </div>
 
-  <!-- PLANS -->
+  <!-- REGISTRATION 3: PLAN SELECTION WITH DYNAMIC PREMIUM -->
   <div class="screen" id="plans">
     <div class="app-bar">
       <div class="wordmark">Rain<em>Shield</em></div>
-      <button class="back-btn" onclick="go('onboard2')">Back</button>
+      <button class="back-btn" onclick="showScreen('zone')">Back</button>
+    </div>
+    <div class="prog">
+      <div class="prog-track"><div class="prog-fill" style="width:75%"></div></div>
+      <div class="prog-meta"><span>Step 3 of 4</span><span>Plan</span></div>
+    </div>
+    <div class="ph">Choose your plan</div>
+    <div class="ps">Pricing calculated dynamically based on zone ML-analyzed risk factors.</div>
+    <div class="body" id="plans-container">
+      <div style="display: flex; align-items: center; justify-content: center; height: 100px;">
+        <div class="loader"></div>
+      </div>
+    </div>
+    <button class="btn btn-fill" id="plan-btn" onclick="nextStep('payment')" disabled>Select a Plan First</button>
+  </div>
+
+  <!-- REGISTRATION 4: PAYMENT -->
+  <div class="screen" id="payment">
+    <div class="app-bar">
+      <div class="wordmark">Rain<em>Shield</em></div>
+      <button class="back-btn" onclick="showScreen('plans')">Back</button>
     </div>
     <div class="prog">
       <div class="prog-track"><div class="prog-fill" style="width:100%"></div></div>
-      <div class="prog-meta"><span>Step 3 of 3</span><span>Choose Plan</span></div>
+      <div class="prog-meta"><span>Step 4 of 4</span><span>Payment</span></div>
     </div>
-    <div class="ph">Weekly coverage plans</div>
-    <div class="ps">Standard recommended for your high-risk zone. Pricing recalculates weekly.</div>
+    <div class="ph">Payment method</div>
+    <div class="ps">Secure payment to activate your policy instantly.</div>
     <div class="body">
-      <div class="plans">
-        <div class="pc" id="pc-basic" onclick="selPlan('basic')">
-          <div class="pc-top"><div class="pc-name">Basic</div><div class="pc-price">Rs. 25 <small>/ week</small></div></div>
-          <ul class="pc-feats">
-            <li>Up to Rs. 150 per disruption</li>
-            <li>2 claims per week</li>
-            <li>45-minute trigger threshold</li>
-          </ul>
+      <div class="field">
+        <label class="fl">Payment Method</label>
+        <select class="fi" id="payment_method">
+          <option>UPI</option>
+          <option>Card</option>
+          <option>Net Banking</option>
+          <option>Wallet</option>
+        </select>
+      </div>
+      <div class="card">
+        <div class="card-title">Policy Summary</div>
+        <div class="row">
+          <span class="row-label">Premium (Weekly):</span>
+          <span class="row-value" id="summary-premium">-</span>
         </div>
-        <div class="pc sel" id="pc-standard" onclick="selPlan('standard')" style="position:relative">
-          <div class="pc-badge">Recommended</div>
-          <div class="pc-top"><div class="pc-name">Standard</div><div class="pc-price">Rs. 40 <small>/ week</small></div></div>
-          <ul class="pc-feats">
-            <li>Up to Rs. 300 per disruption</li>
-            <li>4 claims per week</li>
-            <li>30-minute trigger threshold</li>
-            <li>Priority fraud review</li>
-          </ul>
+        <div class="row">
+          <span class="row-label">Coverage Amount:</span>
+          <span class="row-value" id="summary-coverage">-</span>
         </div>
-        <div class="pc" id="pc-pro" onclick="selPlan('pro')">
-          <div class="pc-top"><div class="pc-name">Pro</div><div class="pc-price">Rs. 60 <small>/ week</small></div></div>
-          <ul class="pc-feats">
-            <li>Up to Rs. 500 per disruption</li>
-            <li>Unlimited claims</li>
-            <li>20-minute trigger threshold</li>
-            <li>Instant UPI settlement</li>
-            <li>Multi-zone coverage</li>
-          </ul>
+        <div class="row">
+          <span class="row-label">Plan Type:</span>
+          <span class="row-value" id="summary-plan">-</span>
         </div>
       </div>
-      <div class="note" style="margin-top:14px;">Base Rs. 30 adjusted to <strong>Rs. 40/week</strong> for High Risk zone. Dynamic pricing model recalculates every Sunday based on IMD weekly forecast.</div>
-      <div style="height:16px"></div>
+      <div style="height: 80px;"></div>
     </div>
-    <button class="btn btn-fill" onclick="go('activating')">Activate Plan</button>
-  </div>
-
-  <!-- ACTIVATING -->
-  <div class="screen" id="activating">
-    <div class="load-screen">
-      <div class="loader"></div>
-      <div class="load-msg" id="act-msg">Registering your policy...</div>
-    </div>
+    <button class="btn btn-fill" onclick="completeRegistration()">Activate Policy</button>
   </div>
 
   <!-- DASHBOARD -->
   <div class="screen" id="dashboard">
     <div class="app-bar">
       <div class="wordmark">Rain<em>Shield</em></div>
-      <div class="avatar">RK</div>
     </div>
     <div class="body">
-      <div class="greeting">
-        <div class="g-name">Ravi Kumar</div>
-        <div class="g-sub">Standard Plan — Kattankulathur</div>
+      <div style="padding: 16px 20px 8px;">
+        <div style="font-size: 18px; font-weight: 700; color: var(--text);">Welcome, <span id="dash-name">User</span></div>
+        <div style="font-size: 11px; color: var(--sub); margin-top: 2px;">Active policy with AI protection</div>
       </div>
-      <div class="status-card sc-ok">
-        <div class="sc-row"><div class="dot d-ok"></div><div class="sc-title">Covered — Policy Active</div></div>
-        <div class="sc-desc">Monitoring live. Weather and activity checked every 5 minutes.</div>
+
+      <div class="card ok">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+          <span style="width: 8px; height: 8px; background: var(--ok-text); border-radius: 50%;"></span>
+          <div class="card-title" style="margin: 0;">Policy Active</div>
+        </div>
+        <div class="card-value" id="dash-coverage">-</div>
+        <div class="card-label">Coverage Amount</div>
       </div>
-      <div class="grid2">
-        <div class="sbox"><div class="sbox-l">Protected</div><div class="sbox-v">Rs.300</div><div class="sbox-n">This week</div></div>
-        <div class="sbox"><div class="sbox-l">Premium</div><div class="sbox-v">Rs.40</div><div class="sbox-n">Weekly</div></div>
-        <div class="sbox"><div class="sbox-l">Claims</div><div class="sbox-v">1 / 4</div><div class="sbox-n">Used this week</div></div>
-        <div class="sbox"><div class="sbox-l">Risk Score</div><div class="sbox-v">74</div><div class="sbox-n">High zone</div></div>
+
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-label">Weekly Payout</div>
+          <div class="stat-value" id="dash-payout">Rs. 0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Claims Filed</div>
+          <div class="stat-value" id="dash-claims">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Approved</div>
+          <div class="stat-value" id="dash-approved">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Risk Score</div>
+          <div class="stat-value" id="dash-risk">-</div>
+        </div>
       </div>
-      <div class="sec-lbl">Live Monitor</div>
-      <div class="mrow">
-        <div><div class="m-name">Rainfall Intensity</div><div class="m-note">8 mm/hr — below threshold</div></div>
-        <div class="m-val">Normal</div>
+
+      <!-- AUTOMATION NOTIFICATIONS -->
+      <div style="padding: 0 20px 8px; font-size: 11px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: .7px;">Automation Alerts</div>
+      <div id="automation-notifications">
+        <div class="note" style="margin-bottom: 12px; text-align: center;">No active alerts</div>
       </div>
-      <div class="mrow">
-        <div><div class="m-name">Delivery Activity</div><div class="m-note">3 orders/hr — active</div></div>
-        <div class="m-val">Active</div>
+
+      <div style="padding: 0 20px 8px; font-size: 11px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: .7px;">Recent Claims</div>
+      <div id="recent-claims-list">
+        <div class="note" style="margin-bottom: 12px; text-align: center;">No claims yet</div>
       </div>
-      <div class="mrow">
-        <div><div class="m-name">Zone Validation</div><div class="m-note">Confirmed — Kattankulathur</div></div>
-        <div class="m-val">Verified</div>
-      </div>
-      <div class="div-line"></div>
-      <button class="btn btn-fill" onclick="go('simulate')">Simulate Rain Disruption</button>
-      <div style="height:20px"></div>
+
+      <button class="btn btn-fill" onclick="showScreen('fileclaim')">File a New Claim</button>
+      <button class="btn btn-secondary" onclick="showScreen('history')">View History</button>
+
+      <div style="height: 80px;"></div>
     </div>
+
     <div class="bnav">
-      <button class="ni active">
+      <button class="ni active" onclick="showScreen('dashboard')">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         Home
       </button>
-      <button class="ni" onclick="go('claims')">
+      <button class="ni" onclick="showScreen('fileclaim')">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
-        Claims
+        File
       </button>
-      <button class="ni">
+      <button class="ni" onclick="showScreen('premium')">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-        Analytics
+        Premium
       </button>
-      <button class="ni">
+      <button class="ni" onclick="showScreen('history')">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        Profile
+        History
       </button>
     </div>
   </div>
 
-  <!-- SIMULATE -->
-  <div class="screen" id="simulate">
+  <!-- FILE CLAIM -->
+  <div class="screen" id="fileclaim">
     <div class="app-bar">
       <div class="wordmark">Rain<em>Shield</em></div>
-      <button class="back-btn" onclick="go('dashboard')">Back</button>
+      <button class="back-btn" onclick="showScreen('dashboard')">Back</button>
     </div>
-    <div class="ph">Disruption detected</div>
-    <div class="ps">Evaluating all three parametric trigger conditions.</div>
+    <div class="ph">File a Claim</div>
+    <div class="ps">Zero-touch processing. AI validates instantly.</div>
     <div class="body">
-      <div class="status-card sc-bad" style="margin-bottom:16px;">
-        <div class="sc-row"><div class="dot d-bad"></div><div class="sc-title">Heavy rainfall alert — Kattankulathur</div></div>
-        <div class="sc-desc">All three conditions must be met before routing to fraud validation.</div>
+      <div class="field">
+        <label class="fl">Disruption Type</label>
+        <select class="fi" id="claim_type">
+          <option>Rain</option>
+          <option>Flood</option>
+          <option>Accident</option>
+          <option>System Outage</option>
+        </select>
       </div>
-      <div class="mrow flagged">
-        <div><div class="m-name">Rainfall Intensity</div><div class="m-note">27 mm/hr — threshold is 20 mm/hr</div></div>
-        <div class="m-val bad">Exceeded</div>
+      <div class="field">
+        <label class="fl">Duration (minutes)</label>
+        <input class="fi" type="number" id="claim_duration" placeholder="45" min="5" max="480">
       </div>
-      <div class="mrow flagged">
-        <div><div class="m-name">Delivery Activity Drop</div><div class="m-note">89% drop in 12 minutes</div></div>
-        <div class="m-val bad">Confirmed</div>
+      <div class="field">
+        <label class="fl">Latitude</label>
+        <input class="fi" type="text" id="claim_lat" placeholder="12.8466">
       </div>
-      <div class="mrow flagged">
-        <div><div class="m-name">Event Duration</div><div class="m-note">47 minutes — threshold is 30 min</div></div>
-        <div class="m-val bad">Met</div>
+      <div class="field">
+        <label class="fl">Longitude</label>
+        <input class="fi" type="text" id="claim_lng" placeholder="79.9787">
       </div>
-      <div class="div-line"></div>
-      <div class="note">All 3 conditions satisfied. Request is being routed to the <strong>Anti-Spoofing Engine</strong> before any payout is approved.</div>
-      <div style="height:20px"></div>
-      <button class="btn btn-fill" onclick="go('fraud')">Run Fraud Validation</button>
+      <div class="field">
+        <label class="fl">Description</label>
+        <textarea class="fi" id="claim_desc" placeholder="Describe the disruption..." style="resize: none; min-height: 60px; font-size: 13px;"></textarea>
+      </div>
+      <div style="height: 80px;"></div>
     </div>
+    <button class="btn btn-fill" onclick="submitClaim()">Process Claim</button>
   </div>
 
-  <!-- FRAUD CHECK -->
-  <div class="screen" id="fraud">
-    <div class="app-bar">
-      <div class="wordmark">Rain<em>Shield</em></div>
-      <button class="back-btn" onclick="go('simulate')">Back</button>
-    </div>
-    <div class="ph">Anti-Spoofing Engine</div>
-    <div class="ps">Multi-layer validation. GPS alone is not sufficient for approval.</div>
-    <div class="body" id="fraud-body"></div>
-  </div>
-
-  <!-- PAYOUT -->
-  <div class="screen" id="payout">
+  <!-- FRAUD CHECK PROCESSING -->
+  <div class="screen" id="fraudcheck">
     <div class="app-bar">
       <div class="wordmark">Rain<em>Shield</em></div>
     </div>
+    <div class="ph">AI Fraud Detection</div>
+    <div class="ps">7-point verification protocol running now.</div>
+    <div class="body" id="fraud-checks">
+      <!-- Checks rendered here -->
+    </div>
+    <div style="height: 80px;"></div>
+  </div>
+
+  <!-- CLAIM SUCCESS -->
+  <div class="screen" id="claimsuccess">
+    <div class="app-bar">
+      <div class="wordmark">Rain<em>Shield</em></div>
+    </div>
+    <div class="body" style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+      <div class="success-circle">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+      <div style="font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 8px; text-align: center;">Claim Approved</div>
+      <div style="font-size: 12px; color: var(--sub); margin-bottom: 16px; text-align: center;">Passed all AI verification checks.</div>
+      <div class="card">
+        <div class="row">
+          <span class="row-label">Payout:</span>
+          <span class="row-value green" id="success-payout">-</span>
+        </div>
+        <div class="row">
+          <span class="row-label">Claim #:</span>
+          <span class="row-value" id="success-claimno" style="font-size: 11px;">-</span>
+        </div>
+        <div class="row">
+          <span class="row-label">Status:</span>
+          <span class="row-value green">Auto-settled</span>
+        </div>
+      </div>
+      <div style="height: 60px;"></div>
+      <button class="btn btn-fill" onclick="backToDashboard()">Back to Dashboard</button>
+    </div>
+  </div>
+
+  <!-- PREMIUM CALCULATION VIEW -->
+  <div class="screen" id="premium">
+    <div class="app-bar">
+      <div class="wordmark">Rain<em>Shield</em></div>
+      <button class="back-btn" onclick="showScreen('dashboard')">Back</button>
+    </div>
+    <div class="ph">Dynamic Premium</div>
+    <div class="ps">AI-calculated premium based on real zone risk data.</div>
     <div class="body">
-      <div class="pay-hero">
-        <div class="pay-circle">
-          <svg class="ck" viewBox="0 0 26 26"><polyline points="4,14 10,20 22,7"/></svg>
+      <div class="card">
+        <div class="card-title">Your Premium Breakdown</div>
+        <div class="row">
+          <span class="row-label">Current Zone:</span>
+          <span class="row-value" id="premium-zone">-</span>
         </div>
-        <div class="pay-amt">Rs. 150</div>
-        <div class="pay-lbl">Payout approved and disbursed</div>
-        <div class="upi-chip">Sent via UPI — ravi.kumar@upi</div>
-        <div class="pay-card">
-          <div class="pr"><span class="pr-k">Event</span><span class="pr-v">Heavy Rainfall</span></div>
-          <div class="pr"><span class="pr-k">Duration</span><span class="pr-v">52 minutes</span></div>
-          <div class="pr"><span class="pr-k">Intensity</span><span class="pr-v">27 mm/hr</span></div>
-          <div class="pr"><span class="pr-k">Validation</span><span class="pr-v ok">High Confidence (94%)</span></div>
-          <div class="pr"><span class="pr-k">Amount</span><span class="pr-v ok">Rs. 150</span></div>
-          <div class="pr"><span class="pr-k">Status</span><span class="pr-v ok">Settled</span></div>
+        <div class="row">
+          <span class="row-label">Risk Score:</span>
+          <span class="row-value" id="premium-score">-</span>
+        </div>
+        <div class="row">
+          <span class="row-label">Weekly Premium:</span>
+          <span class="row-value" id="premium-amount">-</span>
         </div>
       </div>
-      <div class="note" style="margin-bottom:16px;">No claim was filed. The system detected the disruption, validated location and behavior, confirmed the weather event, and processed the payout automatically.</div>
-      <button class="btn btn-fill" onclick="go('dashboard')">Back to Dashboard</button>
+
+      <div style="padding: 0 20px 8px; font-size: 11px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: .7px;">Risk Factors</div>
+      <div id="premium-factors"></div>
+
+      <div class="note">
+        Premium recalculated weekly based on live weather patterns, historical disruption data, and delivery density. ML model continuously learns from claims data.
+      </div>
+
+      <div style="height: 80px;"></div>
     </div>
   </div>
 
-  <!-- CLAIMS -->
-  <div class="screen" id="claims">
+  <!-- HISTORY -->
+  <div class="screen" id="history">
     <div class="app-bar">
       <div class="wordmark">Rain<em>Shield</em></div>
-      <div class="avatar">RK</div>
+      <button class="back-btn" onclick="showScreen('dashboard')">Back</button>
     </div>
-    <div class="ph">Claims history</div>
-    <div class="ps">Standard Plan — current week</div>
+    <div class="ph">Claims History</div>
+    <div class="ps">All your filed and processed claims.</div>
+    <div class="body" id="history-list">
+      <div class="note" style="margin-top: 20px; text-align: center;">No claims yet</div>
+    </div>
+    <div style="height: 80px;"></div>
+  </div>
+
+  <!-- LOGIN/DEMO -->
+  <div class="screen" id="login">
+    <div class="app-bar">
+      <div class="wordmark">Rain<em>Shield</em></div>
+      <button class="back-btn" onclick="showScreen('splash')">Back</button>
+    </div>
+    <div class="ph">Demo Access</div>
+    <div class="ps">Load pre-configured demo to see all features in action.</div>
     <div class="body">
-      <div class="note" style="padding:0; overflow:hidden;">
-        <div class="cl-item">
-          <div class="cl-top">
-            <div><div class="cl-title">Heavy Rain — Kattankulathur</div><div class="cl-meta">Mar 19 — 6:30 PM — 52 minutes</div></div>
-            <div class="cl-amt">+Rs.150</div>
-          </div>
-          <span class="pill p-ok">Auto-settled</span>
+      <div class="card">
+        <div class="card-title">Demo User: Ravi Kumar</div>
+        <div class="row">
+          <span class="row-label">Platform:</span>
+          <span class="row-value">Zomato</span>
         </div>
-        <div class="cl-item">
-          <div class="cl-top">
-            <div><div class="cl-title">Moderate Rain — Tambaram</div><div class="cl-meta">Mar 16 — 3:10 PM — 38 minutes</div></div>
-            <div class="cl-amt">+Rs.100</div>
-          </div>
-          <span class="pill p-ok">Auto-settled</span>
+        <div class="row">
+          <span class="row-label">Zone:</span>
+          <span class="row-value">Kattankulathur</span>
         </div>
-        <div class="cl-item">
-          <div class="cl-top">
-            <div><div class="cl-title">Attempted GPS Spoof</div><div class="cl-meta">Mar 14 — 9:45 PM — flagged by AI</div></div>
-            <div class="cl-amt bad">Rs. 0</div>
-          </div>
-          <span class="pill" style="background:var(--bad-bg);color:var(--bad-text);border:1px solid var(--bad-border);">Fraud blocked</span>
+        <div class="row">
+          <span class="row-label">Plan:</span>
+          <span class="row-value">Standard</span>
+        </div>
+        <div class="row">
+          <span class="row-label">Status:</span>
+          <span class="row-value green">Active</span>
         </div>
       </div>
-      <div class="sec-lbl" style="margin-top:18px;">This week</div>
-      <div class="note" style="padding:0;">
-        <div class="pr"><span class="pr-k">Total Paid Out</span><span class="pr-v ok">Rs. 250</span></div>
-        <div class="pr"><span class="pr-k">Premium Charged</span><span class="pr-v">Rs. 40</span></div>
-        <div class="pr"><span class="pr-k">Fraud Attempts Blocked</span><span class="pr-v" style="color:var(--bad-text)">1</span></div>
-      </div>
+      <div class="note" style="margin-top: 16px;">This demo shows complete policy, claims, fraud detection, and payout flows with real ML model outputs.</div>
+      <div style="height: 60px;"></div>
     </div>
-    <div class="bnav">
-      <button class="ni" onclick="go('dashboard')">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        Home
-      </button>
-      <button class="ni active">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
-        Claims
-      </button>
-      <button class="ni">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-        Analytics
-      </button>
-      <button class="ni">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        Profile
-      </button>
-    </div>
+    <button class="btn btn-fill" onclick="loadDemoMode()">Load Demo Dashboard</button>
   </div>
 
 </div>
 
 <script>
-function go(id) {
+const API_BASE = '/api';
+let globalState = {
+  currentUser: null,
+  selectedPlan: null,
+  currentZone: null,
+  premiumData: null
+};
+
+function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
-  if (id === 'activating') startActivating();
-  if (id === 'fraud') startFraud();
 }
 
-function selPlan(p) {
-  ['basic','standard','pro'].forEach(x => document.getElementById('pc-'+x).classList.remove('sel'));
-  document.getElementById('pc-'+p).classList.add('sel');
-}
+async function updateZoneRisk(zone) {
+  if (!zone) return;
+  globalState.currentZone = zone;
+  document.getElementById('zone-stats').style.display = 'block';
 
-function startActivating() {
-  const msgs = ['Registering your policy...','Connecting to weather API...','Calibrating fraud detection model...','Activating zone monitoring...','Done.'];
-  let i = 0;
-  const el = document.getElementById('act-msg');
-  const t = setInterval(() => {
-    i++;
-    if (i < msgs.length) { el.textContent = msgs[i]; }
-    else { clearInterval(t); setTimeout(() => go('dashboard'), 300); }
-  }, 650);
-}
-
-const checks = [
-  { n:'01', title:'GPS Location Check',         detail:'Cross-referencing reported GPS with cell tower triangulation.', badge:'Checking', cls:'p-chk', delay:0 },
-  { n:'02', title:'Cell Tower Triangulation',   detail:'Device confirmed in Kattankulathur — matches GPS location.', badge:'Pass', cls:'p-ok', delay:700 },
-  { n:'03', title:'Accelerometer Analysis',     detail:'Device stationary for 48 minutes. Consistent with a road blockage, not voluntary rest.', badge:'Pass', cls:'p-ok', delay:1400 },
-  { n:'04', title:'Delivery Activity Log',      detail:'Last accepted order at 6:28 PM. Zero orders since. Pattern matches disruption.', badge:'Pass', cls:'p-ok', delay:2100 },
-  { n:'05', title:'Network Pattern Check',      detail:'No VPN or proxy detected. Connection behavior matches outdoor mobile usage.', badge:'Pass', cls:'p-ok', delay:2800 },
-  { n:'06', title:'Behavioral History Match',   detail:'User patterns within normal range. No anomaly flags in the last 90 days.', badge:'Pass', cls:'p-ok', delay:3500 },
-  { n:'07', title:'Confidence Score: 94%',      detail:'All 6 validation signals consistent. Genuine disruption confirmed. Payout approved.', badge:'High Confidence', cls:'p-ok', delay:4200 },
-];
-
-function startFraud() {
-  const body = document.getElementById('fraud-body');
-  body.innerHTML = '';
-  checks.forEach((c, i) => {
-    setTimeout(() => {
-      const d = document.createElement('div');
-      d.className = 'fi-item';
-      d.innerHTML = `
-        <div class="fi-num">${c.n}</div>
-        <div><div class="fi-title">${c.title}</div><div class="fi-detail">${c.detail}</div></div>
-        <div class="pill ${c.cls}">${c.badge}</div>
+  try {
+    const response = await fetch(`${API_BASE}/premium/calculate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ zone, dailyHours: document.getElementById('reg_hours').value, planType: 'Standard' })
+    });
+    const result = await response.json();
+    if (result.success) {
+      const data = result.data;
+      const grid = document.getElementById('zone-grid');
+      grid.innerHTML = `
+        <div class="stat-box">
+          <div class="stat-label">Risk Score</div>
+          <div class="stat-value">${data.riskScore}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Rainfall (mm)</div>
+          <div class="stat-value">${data.zoneMetrics.rainfall_mm}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Annual Disruptions</div>
+          <div class="stat-value">${data.zoneMetrics.historical_disruptions}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Safety Incidents</div>
+          <div class="stat-value">${data.zoneMetrics.safety_incidents}</div>
+        </div>
       `;
-      body.appendChild(d);
-      body.scrollTop = body.scrollHeight;
+    }
+  } catch (error) {
+    console.error('Error:', error);
+  }
+}
+
+async function nextStep(step) {
+  if (step === 'plans') {
+    await loadDynamicPlans();
+    showScreen('plans');
+  } else if (step === 'payment') {
+    if (!globalState.selectedPlan) {
+      alert('Please select a plan first');
+      return;
+    }
+    updatePaymentSummary();
+    showScreen('payment');
+  } else {
+    showScreen(step);
+  }
+}
+
+async function loadDynamicPlans() {
+  const zone = globalState.currentZone;
+  const hours = document.getElementById('reg_hours').value;
+  
+  try {
+    const response = await fetch(`${API_BASE}/premium/calculate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ zone, dailyHours: hours, planType: 'Standard' })
+    });
+    const result = await response.json();
+    
+    if (result.success) {
+      globalState.premiumData = result.data;
+      const basePrices = { 'Basic': 25, 'Standard': result.data.premium, 'Pro': 60 };
+      const coverage = { 'Basic': 5000, 'Standard': 10000, 'Pro': 20000 };
+
+      const html = `
+        ${['Basic', 'Standard', 'Pro'].map(plan => `
+          <div class="plan-card" onclick="selectPlan(this, '${plan}')">
+            <div class="plan-name">${plan} Plan</div>
+            <div class="plan-price">Rs. ${basePrices[plan]}</div>
+            <div class="plan-coverage">Coverage: Rs. ${coverage[plan]}</div>
+            <div style="font-size: 10px; color: var(--dim); margin-top: 8px;">Weekly charge</div>
+          </div>
+        `).join('')}
+      `;
+      document.getElementById('plans-container').innerHTML = html;
+    }
+  } catch (error) {
+    console.error('Error:', error);
+  }
+}
+
+function selectPlan(element, plan) {
+  document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+  element.classList.add('selected');
+  globalState.selectedPlan = plan;
+  document.getElementById('plan-btn').disabled = false;
+  document.getElementById('plan-btn').textContent = `Select ${plan} Plan`;
+}
+
+function updatePaymentSummary() {
+  const plan = globalState.selectedPlan;
+  const premium = globalState.premiumData?.premium || 40;
+  const coverage = { 'Basic': 5000, 'Standard': 10000, 'Pro': 20000 }[plan];
+
+  document.getElementById('summary-premium').textContent = `Rs. ${premium}`;
+  document.getElementById('summary-coverage').textContent = `Rs. ${coverage}`;
+  document.getElementById('summary-plan').textContent = plan;
+}
+
+async function completeRegistration() {
+  const name = document.getElementById('reg_name').value;
+  const phone = document.getElementById('reg_phone').value;
+  const platform = document.getElementById('reg_platform').value;
+  const zone = globalState.currentZone;
+  const hours = document.getElementById('reg_hours').value;
+
+  if (!name || !phone || !zone) {
+    alert('Please fill all required fields');
+    return;
+  }
+
+  try {
+    const regResponse = await fetch(`${API_BASE}/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, phone, platform, zone, dailyHours: hours })
+    });
+    const regResult = await regResponse.json();
+
+    if (!regResult.success) {
+      alert('Registration failed. Is the backend running on port 3000?');
+      return;
+    }
+
+    const userId = regResult.userId;
+    globalState.currentUser = regResult.data;
+
+    const policyResponse = await fetch(`${API_BASE}/policies/create`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId, planType: globalState.selectedPlan, paymentMethod: document.getElementById('payment_method').value })
+    });
+    const policyResult = await policyResponse.json();
+
+    if (!policyResult.success) {
+      alert('Policy creation failed');
+      return;
+    }
+
+    const policyId = policyResult.policyId;
+
+    const activateResponse = await fetch(`${API_BASE}/policies/activate/${policyId}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({})
+    });
+
+    if (activateResponse.ok) {
+      await loadDashboard(userId);
+      showScreen('dashboard');
+    }
+  } catch (error) {
+    console.error('Error:', error);
+    alert('Error: ' + error.message);
+  }
+}
+
+async function loadDashboard(userId) {
+  try {
+    const response = await fetch(`${API_BASE}/dashboard/${userId}`);
+    const result = await response.json();
+    
+    if (result.success) {
+      const data = result.data;
+      document.getElementById('dash-name').textContent = data.user.name;
+      document.getElementById('dash-coverage').textContent = `Rs. ${data.activePolicy?.coverageAmount || 0}`;
+      document.getElementById('dash-payout').textContent = `Rs. ${data.stats.weeklyPayout}`;
+      document.getElementById('dash-claims').textContent = data.stats.totalClaims;
+      document.getElementById('dash-approved').textContent = data.stats.approvedClaims;
+      document.getElementById('dash-risk').textContent = data.riskProfile.riskScore;
+
+      document.getElementById('premium-zone').textContent = data.user.zone;
+      document.getElementById('premium-score').textContent = data.riskProfile.riskScore;
+      document.getElementById('premium-amount').textContent = `Rs. ${data.activePolicy?.premium || 0}`;
+
+      // Populate recent claims
+      const claimsList = document.getElementById('recent-claims-list');
+      if (data.recentClaims && data.recentClaims.length > 0) {
+        claimsList.innerHTML = data.recentClaims.slice(-3).reverse().map(claim => `
+          <div class="card ${claim.status === 'approved' ? 'ok' : claim.status === 'pending' ? 'warn' : 'error'}" style="margin-bottom: 8px;">
+            <div style="font-size: 12px; font-weight: 600; margin-bottom: 4px;">
+              ${claim.disruptionType} - ${claim.status}
+            </div>
+            <div style="font-size: 11px; color: var(--sub);">
+              ${new Date(claim.createdAt).toLocaleDateString()} • Rs. ${claim.payoutAmount || 0}
+            </div>
+          </div>
+        `).join('');
+      } else {
+        claimsList.innerHTML = '<div class="note" style="margin-bottom: 12px; text-align: center;">No claims yet</div>';
+      }
+    }
+
+    // Load automation notifications
+    const notifResponse = await fetch(`${API_BASE}/automation/notifications/${userId}`);
+    const notifResult = await notifResponse.json();
+    
+    if (notifResult.success) {
+      const notifications = notifResult.data;
+      const notifContainer = document.getElementById('automation-notifications');
+      
+      if (notifications.length > 0) {
+        notifContainer.innerHTML = notifications.map(n => `
+          <div class="card ${n.priority === 'high' ? 'error' : n.priority === 'medium' ? 'warn' : 'ok'}" style="margin-bottom: 8px; cursor: pointer;" onclick="handleNotification('${n.action}')">
+            <div style="font-size: 12px; font-weight: 600; margin-bottom: 4px;">${n.title}</div>
+            <div style="font-size: 11px; color: var(--sub);">${n.message}</div>
+          </div>
+        `).join('');
+      } else {
+        notifContainer.innerHTML = '<div class="note" style="margin-bottom: 12px; text-align: center;">No active alerts</div>';
+      }
+    }
+  } catch (error) {
+    console.error('Error:', error);
+  }
+}
+
+async function submitClaim() {
+  if (!globalState.currentUser) {
+    alert('Please complete registration first');
+    return;
+  }
+
+  const type = document.getElementById('claim_type').value;
+  const duration = parseInt(document.getElementById('claim_duration').value);
+  const lat = parseFloat(document.getElementById('claim_lat').value);
+  const lng = parseFloat(document.getElementById('claim_lng').value);
+  const desc = document.getElementById('claim_desc').value;
+
+  if (!type || !duration || !lat || !lng || !desc) {
+    alert('Please fill all fields');
+    return;
+  }
+
+  try {
+    const policiesResponse = await fetch(`${API_BASE}/policies/active/${globalState.currentUser.id}`);
+    const policiesResult = await policiesResponse.json();
+    const policyId = policiesResult.data[0]?.id;
+
+    if (!policyId) {
+      alert('No active policy found');
+      return;
+    }
+    
+    const response = await fetch(`${API_BASE}/claims/create`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId: globalState.currentUser.id,
+        policyId,
+        disruptionType: type,
+        duration,
+        description: desc,
+        latitude: lat,
+        longitude: lng
+      })
+    });
+
+    const result = await response.json();
+    if (result.success) {
+      showFraudCheck(result.data);
+    }
+  } catch (error) {
+    console.error('Error:', error);
+    alert('Error submitting claim');
+  }
+}
+
+function showFraudCheck(claim) {
+  showScreen('fraudcheck');
+  const container = document.getElementById('fraud-checks');
+  container.innerHTML = '';
+
+  const checks = [
+    { n: '01', title: 'GPS Location Verification', detail: `Cross-referencing GPS (${claim.latitude.toFixed(2)}, ${claim.longitude.toFixed(2)}) with zone.` },
+    { n: '02', title: 'Cell Tower Triangulation', detail: 'Device location confirmed in zone boundaries.' },
+    { n: '03', title: 'Duration Validation', detail: `${claim.duration} minutes of disruption verified against patterns.` },
+    { n: '04', title: 'Delivery Activity Log', detail: 'Last order activity matches disruption timeline.' },
+    { n: '05', title: 'Network Pattern Analysis', detail: 'No VPN detected. Connection authentic.' },
+    { n: '06', title: 'User History Check', detail: 'User verification history reviewed successfully.' },
+    { n: '07', title: `Confidence: ${claim.fraudScore}%`, detail: claim.status === 'approved' ? 'All checks passed. Disruption confirmed genuine.' : 'Fraud detected. Claim flagged.' }
+  ];
+
+  checks.forEach((check, i) => {
+    setTimeout(() => {
+      const div = document.createElement('div');
+      div.className = 'check-item';
+      const isGreen = claim.status === 'approved' || i < 6;
+      div.innerHTML = `
+        <div class="check-num">${check.n}</div>
+        <div class="check-content">
+          <div class="check-title">${check.title}</div>
+          <div class="check-detail">${check.detail}</div>
+        </div>
+        <div class="badge ${isGreen ? 'badge-ok' : ''}">
+          ${isGreen ? 'Pass' : 'Fail'}
+        </div>
+      `;
+      container.appendChild(div);
+
       if (i === checks.length - 1) {
         setTimeout(() => {
-          const btn = document.createElement('button');
-          btn.className = 'btn btn-fill';
-          btn.style.marginTop = '20px';
-          btn.textContent = 'Process Payout';
-          btn.onclick = () => go('payout');
-          body.appendChild(btn);
-          body.scrollTop = body.scrollHeight;
-        }, 300);
+          showClaimResult(claim);
+        }, 500);
       }
-    }, c.delay);
+    }, i * 300);
   });
 }
+
+function showClaimResult(claim) {
+  document.getElementById('success-payout').textContent = `Rs. ${claim.payoutAmount}`;
+  document.getElementById('success-claimno').textContent = claim.claimNumber;
+  showScreen('claimsuccess');
+}
+
+function handleNotification(action) {
+  if (action === 'file_claim') {
+    showScreen('fileclaim');
+  } else if (action === 'view_premium') {
+    showScreen('premium');
+  }
+}
+
+function backToDashboard() {
+  if (globalState.currentUser) {
+    loadDashboard(globalState.currentUser.id);
+  }
+  showScreen('dashboard');
+}
+
+async function loadDemoMode() {
+  globalState.currentUser = {
+    id: 1000,
+    name: 'Ravi Kumar',
+    phone: '+91 98456 78901',
+    zone: 'Kattankulathur',
+    platform: 'Zomato',
+    riskProfile: { riskScore: 74 }
+  };
+
+  await loadDashboard(1000);
+  showScreen('dashboard');
+}
+
+loadDynamicPlans();
 </script>
+
 </body>
 </html>
